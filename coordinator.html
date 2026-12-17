@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koordinatör Paneli | Selçuk Üniversitesi ÇAP / YDP</title>
+  <link rel="icon" type="image/png" href="/assets/logo_main.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/coordinator.html" class="brand-wrap">
+        <img src="/assets/logo_main.png" alt="Selçuk Üniversitesi Logosu" class="brand-logo">
+        <div class="brand-titles">
+          <h1>SELÇUK ÜNİVERSİTESİ</h1>
+          <p>Teknoloji Fakültesi · Bilgisayar Mühendisliği ÇAP / YDP Koordinatör Paneli</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/guide.html" class="header-link">Yönergeler</a>
+        <div class="user-pill">
+          <span class="role-chip">KOORDİNATÖR</span>
+          <strong id="hdr-user-name">Yükleniyor...</strong>
+        </div>
+        <button type="button" id="btn-logout" class="btn-logout">Çıkış Yap</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- Genel İstatistikler -->
+    <section class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">Kabul Edilmiş Öğrenci</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">ÇAP / YDP Dağılımı</div>
+        <div class="kpi-val" id="kpi-split">0 / 0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Onay Bekleyen Ders / Belge</div>
+        <div class="kpi-val" id="kpi-pending">0 / 0</div>
+      </div>
+      <div class="kpi-box danger">
+        <div class="kpi-label">Kritik Yönerge Uyarısı</div>
+        <div class="kpi-val" id="kpi-critical">0</div>
+      </div>
+    </section>
+
+    <!-- Sekmeler -->
+    <section class="card">
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="students">Öğrenciler</button>
+        <button type="button" class="tab-btn" data-tab="tracking">Ders Takibi ve Onaylar <span class="tab-count" id="cnt-tab-courses">0</span></button>
+        <button type="button" class="tab-btn" data-tab="curriculum">Müfredat ve Katalog</button>
+        <button type="button" class="tab-btn" data-tab="rules">Yönerge Kuralları</button>
+        <button type="button" class="tab-btn" data-tab="documents">Belgeler ve Talepler <span class="tab-count" id="cnt-tab-docs">0</span></button>
+        <button type="button" class="tab-btn" data-tab="messages">Mesajlar <span class="tab-count alert" id="cnt-tab-msgs" style="display:none;">0</span></button>
+        <button type="button" class="tab-btn" data-tab="decisions">Kararlar ve FORM01</button>
+        <button type="button" class="tab-btn" data-tab="audit">İşlem Geçmişi</button>
+      </div>
+
+      <!-- 1. ÖĞRENCİLER -->
+      <div class="tab-panel active" id="tab-students">
+        <div class="toolbar">
+          <div>
+            <h2 class="card-title">Kabul Edilmiş ÇAP / YDP Öğrencileri</h2>
+            <p class="card-subtitle">Sistem yalnızca programlara kabul edilmiş öğrencileri takip eder. Yeni kayıt veya CSV toplu aktarım yapabilirsiniz.</p>
+          </div>
+          <div class="toolbar-group">
+            <input type="text" id="st-search" class="input ctrl-md" placeholder="Öğrenci no, ad veya anadal ara...">
+            <button type="button" id="btn-open-csv" class="btn btn-outline">CSV Toplu Aktarım</button>
+            <button type="button" id="btn-open-add-student" class="btn btn-primary">+ Öğrenci Kaydet</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Öğrenci No</th>
+                <th>Ad Soyad</th>
+                <th>Program</th>
+                <th>Anadal Bölümü</th>
+                <th>Anadal / Prog. GANO</th>
+                <th>AKTS İlerlemesi</th>
+                <th>Bekleyen</th>
+                <th>Yönerge Durumu</th>
+                <th>Kayıt Durumu</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. DERS TAKİBİ VE ONAYLAR -->
+      <div class="tab-panel" id="tab-tracking">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="track-student-sel" style="font-weight:700; color:#0b2545;">Öğrenci Seçiniz:</label>
+            <select id="track-student-sel" class="select ctrl-lg"></select>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-open-edit-student" class="btn btn-outline">Anadal GANO / Durum Güncelle</button>
+            <button type="button" id="btn-open-coord-course" class="btn btn-primary">+ Gerekçeli Ders / Muafiyet / Geriye Dönük</button>
+          </div>
+        </div>
+
+        <div id="track-summary-box" class="mb-2"></div>
+
+        <h3 class="card-title" style="margin:14px 0 8px;">Ders Denemeleri ve Onay Masası</h3>
+        <p class="card-subtitle mb-2">Onaylanan dersler kilitlenir; hiçbir kayıt silinmez. Gerekçeli ret, düzeltme isteği veya gerekçeli iptal uygulanabilir.</p>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kod</th>
+                <th>Ders Adı</th>
+                <th>Yuva</th>
+                <th>Dönem</th>
+                <th>Deneme</th>
+                <th>AKTS</th>
+                <th>Not</th>
+                <th>Transkript</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="track-attempts-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title" style="margin:20px 0 8px;">Protokol Dersleri, Seçmeli Yuvalar ve Dipnot Muafiyetleri</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Yarıyıl</th>
+                <th>Kod / Yuva</th>
+                <th>Ders / Yuva</th>
+                <th>AKTS</th>
+                <th>Durum</th>
+                <th>Dipnot Muafiyet Kuralı</th>
+              </tr>
+            </thead>
+            <tbody id="track-protocol-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. MÜFREDAT VE KATALOG -->
+      <div class="tab-panel" id="tab-curriculum">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="curr-version-sel" style="font-weight:700; color:#0b2545;">Müfredat Sürümü:</label>
+            <select id="curr-version-sel" class="select ctrl-lg"></select>
+            <button type="button" id="btn-open-new-curr" class="btn btn-outline">+ Yeni Müfredat Sürümü</button>
+          </div>
+          <div class="toolbar-group">
+            <input type="text" id="cat-search" class="input ctrl-sm" placeholder="Ders kodu veya adı ara...">
+            <select id="cat-type-filter" class="select ctrl-sm">
+              <option value="all">Tüm Türler</option>
+              <option value="Zorunlu">Zorunlu</option>
+              <option value="Teknik Seçmeli">Teknik Seçmeli</option>
+            </select>
+            <button type="button" id="btn-open-add-cat" class="btn btn-primary">+ Kataloğa Ders Ekle</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kod</th>
+                <th>Ders Adı</th>
+                <th>Yarıyıl</th>
+                <th>Tür</th>
+                <th>T+U</th>
+                <th>Kredi</th>
+                <th>AKTS</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. SÜRÜMLÜ YÖNERGE KURALLARI -->
+      <div class="tab-panel" id="tab-rules">
+        <div class="toolbar">
+          <div>
+            <h2 class="card-title">Sürümlü Yönerge Kuralları ve Geçmiş Kontrol Kayıtları</h2>
+            <p class="card-subtitle">Sayısal kurallar koda gömülü değildir. Yeni sürüm oluşturulduğunda geçmiş kontroller eski sürüm değerleriyle korunur.</p>
+          </div>
+          <button type="button" id="btn-open-new-rule" class="btn btn-primary">+ Yeni Yönerge Sürümü Kaydet</button>
+        </div>
+
+        <h3 class="card-title" style="margin:10px 0 8px;">Tanımlı Yönerge Sürümleri</h3>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Program</th>
+                <th>Sürüm</th>
+                <th>Yürürlük / Senato</th>
+                <th>Yönerge Maddeleri</th>
+                <th>Sayısal Kurallar</th>
+                <th>Gerekçe</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="rules-versions-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="toolbar" style="margin-top:20px;">
+          <div class="toolbar-group">
+            <label for="rules-student-sel" style="font-weight:700; color:#0b2545;">Öğrenci Kontrol Geçmişi:</label>
+            <select id="rules-student-sel" class="select ctrl-lg"></select>
+          </div>
+          <div class="toolbar-group">
+            <input type="text" id="rules-check-term" class="input ctrl-sm" value="2026-2027 Güz" placeholder="Dönem">
+            <button type="button" id="btn-run-rule-check" class="btn btn-gold">Aktif Sürümle Kontrol Çalıştır</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kontrol Tarihi</th>
+                <th>Dönem</th>
+                <th>Kullanılan Sürüm (Anlık Görüntü)</th>
+                <th>Anadal / Prog. GANO</th>
+                <th>AKTS / Ders</th>
+                <th>Sonuç</th>
+                <th>Üretilen Uyarılar</th>
+              </tr>
+            </thead>
+            <tbody id="rules-checks-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. BELGELER VE TALEPLER -->
+      <div class="tab-panel" id="tab-documents">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="doc-student-sel" style="font-weight:700; color:#0b2545;">Öğrenci:</label>
+            <select id="doc-student-sel" class="select ctrl-lg"></select>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-open-doc-req" class="btn btn-gold">+ Ek Belge İste</button>
+            <button type="button" id="btn-open-coord-upload" class="btn btn-primary">+ Belge Yükle</button>
+          </div>
+        </div>
+
+        <h3 class="card-title" style="margin:10px 0 8px;">Ek Belge Talepleri</h3>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Belge Türü</th>
+                <th>Başlık ve Açıklama</th>
+                <th>Son Tarih</th>
+                <th>Talep Eden</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="coord-doc-reqs-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title" style="margin:18px 0 8px;">Belge Sürümleri ve Arşivi</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tür</th>
+                <th>Dosya</th>
+                <th>Sürüm</th>
+                <th>Dönem</th>
+                <th>Yükleyen / Tarih</th>
+                <th>Durum</th>
+                <th>İnceleme Notu</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="coord-docs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. MESAJLAR -->
+      <div class="tab-panel" id="tab-messages">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="msg-student-sel" style="font-weight:700; color:#0b2545;">Öğrenci Seçiniz:</label>
+            <select id="msg-student-sel" class="select ctrl-lg"></select>
+          </div>
+          <span class="muted" style="font-size:12.5px;">Yazışmalar kalıcıdır; silinemez.</span>
+        </div>
+        <div class="chat-box" id="coord-chat-box"></div>
+        <form id="coord-chat-form">
+          <div class="form-group">
+            <label for="coord-chat-body">Mesajınız</label>
+            <textarea id="coord-chat-body" class="textarea" rows="2" placeholder="Öğrenciye mesajınızı yazınız..."></textarea>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <label for="coord-chat-file" class="muted" style="font-size:12.5px;">İsteğe bağlı belge eki:</label>
+              <input type="file" id="coord-chat-file" accept=".pdf,.png,.jpg,.jpeg">
+            </div>
+            <button type="submit" class="btn btn-primary">Mesaj Gönder</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 7. KARARLAR VE FORM01 -->
+      <div class="tab-panel" id="tab-decisions">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="dec-student-sel" style="font-weight:700; color:#0b2545;">Öğrenci:</label>
+            <select id="dec-student-sel" class="select ctrl-lg"></select>
+          </div>
+          <a id="coord-form01-link" href="/print-form01.html" target="_blank" class="btn btn-gold">Resmi FORM01 Çıktısı Al</a>
+        </div>
+
+        <div id="dec-warnings-box" class="mb-2"></div>
+
+        <form id="decision-form" class="card" style="background:#f8fafc; box-shadow:none;">
+          <h3 class="card-title mb-2">Koordinatör Kararı Kaydet (Sistem Uyarır, Nihai Kararı Koordinatör Verir)</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="dec-type">Karar Türü *</label>
+              <select id="dec-type" class="select" required>
+                <option value="MEZUNIYET">ÇAP Mezuniyet Kararı</option>
+                <option value="YANDAL_SERTIFIKASI">Yan Dal Sertifikası Kararı</option>
+                <option value="KAYIT_SILME">Programdan Kayıt Silme Kararı</option>
+                <option value="KAYIT_DONDURMA">Kayıt Dondurma Kararı</option>
+                <option value="AYRILMA">Kendi İsteği ile Ayrılma</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dec-no">Karar / Evrak Numarası</label>
+              <input type="text" id="dec-no" class="input" placeholder="Boş bırakılırsa otomatik üretilir">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="dec-reason">Karar Gerekçesi (Zorunlu) *</label>
+            <textarea id="dec-reason" class="textarea" rows="2" placeholder="Örn: Yandal Yönergesi Madde 7-(8) kapsamında 30 AKTS ve 2.00+ ortalama ile sertifika hakkı onaylandı." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Kararı Kaydet</button>
+        </form>
+
+        <h3 class="card-title" style="margin:14px 0 8px;">Kayıtlı Kararlar (Silinmez, Gerekçeli İptal Edilebilir)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Karar No</th>
+                <th>Karar Türü</th>
+                <th>Tarih</th>
+                <th>Karar Veren</th>
+                <th>Durum</th>
+                <th>Gerekçe</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="coord-decisions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 8. DEĞİŞTİRİLEMEZ İŞLEM GEÇMİŞİ -->
+      <div class="tab-panel" id="tab-audit">
+        <div class="toolbar">
+          <div>
+            <h2 class="card-title">Değiştirilemez İşlem Geçmişi (Denetim İzi)</h2>
+            <p class="card-subtitle">Kim, ne zaman, hangi kaydı eski ve yeni değeriyle değiştirdi — silinemez ve değiştirilemez.</p>
+          </div>
+          <div class="toolbar-group">
+            <select id="audit-student-filter" class="select ctrl-md"></select>
+            <input type="text" id="audit-action-filter" class="input ctrl-sm" placeholder="İşlem türü ara...">
+            <button type="button" id="btn-refresh-audit" class="btn btn-outline">Yenile</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tarih (TR)</th>
+                <th>Kullanıcı / Rol</th>
+                <th>İşlem</th>
+                <th>Öğrenci</th>
+                <th>Eski Değer</th>
+                <th>Yeni Değer</th>
+                <th>Gerekçe</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: YENİ ÖĞRENCİ -->
+  <div class="modal-backdrop" id="modal-add-student">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Kabul Edilmiş Öğrenci Kaydet</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="add-student-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group"><label for="ns-id">Öğrenci No *</label><input id="ns-id" class="input" required placeholder="2024331010"></div>
+            <div class="form-group"><label for="ns-name">Ad Soyad *</label><input id="ns-name" class="input" required placeholder="Ali Veli"></div>
+            <div class="form-group">
+              <label for="ns-program">Program *</label>
+              <select id="ns-program" class="select"><option value="CAP">Çift Anadal (ÇAP)</option><option value="YDP">Yan Dal (YDP)</option></select>
+            </div>
+            <div class="form-group"><label for="ns-major">Anadal Bölümü *</label><input id="ns-major" class="input" value="Elektrik-Elektronik Mühendisliği" required></div>
+            <div class="form-group"><label for="ns-term">Kabul Dönemi *</label><input id="ns-term" class="input" value="2026-2027 Güz" required></div>
+            <div class="form-group"><label for="ns-gano">Anadal GANO *</label><input id="ns-gano" type="number" step="0.01" min="0" max="4" class="input" value="3.10" required></div>
+          </div>
+          <div class="form-group"><label for="ns-pass">Öğrenci Giriş Şifresi (isteğe bağlı, en az 8 karakter; büyük/küçük harf ve rakam)</label><input id="ns-pass" type="password" class="input" placeholder="Örn: Slk!Ogr2026#10"></div>
+          <div class="form-group"><label for="ns-notes">Not</label><textarea id="ns-notes" class="textarea" rows="2"></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CSV TOPLU AKTARIM -->
+  <div class="modal-backdrop" id="modal-csv">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Toplu CSV İçe Aktarım (Öğrenci veya Geriye Dönük Ders/Not)</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="csv-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="csv-mode">Aktarım Türü</label>
+            <select id="csv-mode" class="select">
+              <option value="students">Kabul Edilmiş Öğrenciler (student_id,full_name,program_type,major_dept,admission_term,major_gano,password)</option>
+              <option value="courses">Geriye Dönük Ders / Not Kayıtları (student_id,course_code,course_name,ects,term,letter_grade,slot_code)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="csv-file">CSV Dosyası Yükle (isteğe bağlı)</label>
+            <input type="file" id="csv-file" class="input" accept=".csv,.txt">
+          </div>
+          <div class="form-group">
+            <label for="csv-text">CSV İçeriği *</label>
+            <textarea id="csv-text" class="textarea mono" rows="6" required>student_id,full_name,program_type,major_dept,admission_term,major_gano,password
+2024331055,Emre Aydın,CAP,Elektrik-Elektronik Mühendisliği,2026-2027 Güz,3.25,Slk!Cap2024#55</textarea>
+          </div>
+          <div class="form-group">
+            <label for="csv-reason">Aktarım Gerekçesi *</label>
+            <input id="csv-reason" class="input" value="Mevcut öğrencilerin toplu aktarımı" required>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">CSV Aktar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ÖĞRENCİ ANADAL GANO / DURUM GÜNCELLE -->
+  <div class="modal-backdrop" id="modal-edit-student">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Öğrenci Anadal GANO ve Takip Bilgilerini Güncelle</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="edit-student-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group"><label for="es-gano">Anadal GANO *</label><input id="es-gano" type="number" step="0.01" min="0" max="4" class="input" required></div>
+            <div class="form-group"><label for="es-drop">GANO Eşik Altı Düşüş Sayısı</label><input id="es-drop" type="number" min="0" max="10" class="input" value="0"></div>
+            <div class="form-group"><label for="es-nocourse">Üst Üste Ders Alınmayan Dönem</label><input id="es-nocourse" type="number" min="0" max="10" class="input" value="0"></div>
+            <div class="form-group"><label for="es-lowminor">Yandal GANO &lt; 2.00 Dönem Sayısı</label><input id="es-lowminor" type="number" min="0" max="10" class="input" value="0"></div>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="es-grad"> Anadal programından mezuniyet hakkı elde etti</label>
+          </div>
+          <div class="form-group"><label for="es-reason">Güncelleme Gerekçesi *</label><input id="es-reason" class="input" placeholder="Örn: 2026-2027 Güz dönemi OBS transkript güncellemesi" required></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Güncelle ve Yönerge Kontrolü Yap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KOORDİNATÖR DERS / MUAFİYET / GERİYE DÖNÜK EKLEME -->
+  <div class="modal-backdrop" id="modal-coord-course">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Gerekçeli Ders Ekleme, Dipnot Muafiyeti veya Geriye Dönük Giriş</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="coord-course-form">
+        <div class="modal-body">
+          <div class="form-group"><label for="cc-slot">Protokol Satırı / Seçmeli Yuva</label><select id="cc-slot" class="select"></select></div>
+          <div class="form-group"><label for="cc-catalog">Katalog Dersi *</label><select id="cc-catalog" class="select" required></select></div>
+          <div class="form-grid">
+            <div class="form-group"><label for="cc-term">Dönem *</label><input id="cc-term" class="input" value="2026-2027 Güz" required></div>
+            <div class="form-group">
+              <label for="cc-grade">Harf Notu / Muafiyet</label>
+              <select id="cc-grade" class="select">
+                <option value="-">- (Planlandı / Alınıyor)</option>
+                <option value="MUAF">MUAF (Dipnot Muafiyeti)</option>
+                <option value="AA">AA</option><option value="BA">BA</option><option value="BB">BB</option>
+                <option value="CB">CB</option><option value="CC">CC</option><option value="DC">DC</option>
+                <option value="DD">DD</option><option value="FD">FD</option><option value="FF">FF</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label for="cc-footnote">Dipnot No (muafiyet ise 1-8)</label><input id="cc-footnote" type="number" min="1" max="8" class="input"></div>
+            <div class="form-group" style="justify-content:center;">
+              <label><input type="checkbox" id="cc-lock" checked> Onaylı ve Kilitli olarak kaydet (geriye dönük / muafiyet)</label>
+            </div>
+          </div>
+          <div class="form-group"><label for="cc-reason">Zorunlu Gerekçe *</label><input id="cc-reason" class="input" placeholder="Örn: Protokol Dipnot 4 kapsamında EE 3302561 dersi ile muafiyet" required></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: YENİ YÖNERGE SÜRÜMÜ -->
+  <div class="modal-backdrop" id="modal-new-rule">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Yeni Yönerge Kural Sürümü Oluştur</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="new-rule-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nr-program">Program Türü *</label>
+              <select id="nr-program" class="select">
+                <option value="CAP">Çift Anadal (ÇAP)</option>
+                <option value="YDP">Yan Dal (YDP)</option>
+              </select>
+            </div>
+            <div class="form-group"><label for="nr-date">Yürürlük Tarihi *</label><input id="nr-date" class="input" value="14.12.2026" required></div>
+          </div>
+          <div class="form-group"><label for="nr-title">Sürüm Başlığı *</label><input id="nr-title" class="input" value="Güncel Yönerge Sürümü" required></div>
+          <div class="form-grid">
+            <div class="form-group"><label for="nr-senate">Senato Karar Referansı</label><input id="nr-senate" class="input" placeholder="Örn: Senato 2026-45"></div>
+            <div class="form-group"><label for="nr-article">İlgili Yönerge Maddeleri *</label><input id="nr-article" class="input" value="Madde 8-(1)/c, Madde 9-(1)/d-e" required></div>
+          </div>
+          <div id="nr-cap-fields" class="form-grid">
+            <div class="form-group"><label for="nr-cap-grad">Mezuniyet Anadal GANO</label><input id="nr-cap-grad" type="number" step="0.01" min="0" max="4" class="input" value="2.72"></div>
+            <div class="form-group"><label for="nr-cap-drop1">1 Defalık Alt GANO</label><input id="nr-cap-drop1" type="number" step="0.01" min="0" max="4" class="input" value="2.50"></div>
+            <div class="form-group"><label for="nr-cap-drop2">2. Kez Silme Eşiği</label><input id="nr-cap-drop2" type="number" step="0.01" min="0" max="4" class="input" value="2.72"></div>
+            <div class="form-group"><label for="nr-cap-ects">Protokol Toplam AKTS</label><input id="nr-cap-ects" type="number" min="1" class="input" value="135"></div>
+            <div class="form-group"><label for="nr-cap-nocourse">Ders Almama Dönem Sınırı</label><input id="nr-cap-nocourse" type="number" min="1" class="input" value="2"></div>
+            <div class="form-group"><label for="nr-cap-years">Azami Öğrenim Süresi (Yıl)</label><input id="nr-cap-years" type="number" min="1" class="input" value="7"></div>
+            <div class="form-group" style="justify-content:center;"><label><input type="checkbox" id="nr-cap-reqgrad" checked> Anadal Mezuniyeti Zorunlu</label></div>
+          </div>
+          <div id="nr-ydp-fields" class="form-grid" style="display:none;">
+            <div class="form-group"><label for="nr-ydp-major">Anadal GANO Alt Sınırı</label><input id="nr-ydp-major" type="number" step="0.01" min="0" max="4" class="input" value="2.30"></div>
+            <div class="form-group"><label for="nr-ydp-minor">Yandal GANO Alt Sınırı</label><input id="nr-ydp-minor" type="number" step="0.01" min="0" max="4" class="input" value="2.00"></div>
+            <div class="form-group"><label for="nr-ydp-ects">Asgari AKTS</label><input id="nr-ydp-ects" type="number" min="1" class="input" value="30"></div>
+            <div class="form-group"><label for="nr-ydp-courses">Asgari Ders Sayısı</label><input id="nr-ydp-courses" type="number" min="1" class="input" value="6"></div>
+            <div class="form-group"><label for="nr-ydp-nocourse">Ders Almama Dönem Sınırı</label><input id="nr-ydp-nocourse" type="number" min="1" class="input" value="2"></div>
+            <div class="form-group"><label for="nr-ydp-lowminor">Düşük Yandal GANO Dönem Sınırı</label><input id="nr-ydp-lowminor" type="number" min="1" class="input" value="2"></div>
+            <div class="form-group"><label for="nr-ydp-extra">Anadal Sonrası Ek Süre (Yarıyıl)</label><input id="nr-ydp-extra" type="number" min="0" class="input" value="2"></div>
+            <div class="form-group" style="justify-content:center;"><label><input type="checkbox" id="nr-ydp-reqgrad" checked> Anadal Mezuniyeti Zorunlu</label></div>
+          </div>
+          <div class="form-group"><label for="nr-reason">Değişiklik Gerekçesi *</label><textarea id="nr-reason" class="textarea" rows="2" placeholder="Senato kararı doğrultusunda eşik güncellemesi..." required></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Yeni Sürüm Olarak Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EK BELGE İSTE -->
+  <div class="modal-backdrop" id="modal-doc-req">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Öğrenciden Ek Belge İste</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="doc-req-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="dr-type">Belge Türü *</label>
+              <select id="dr-type" class="select">
+                <option value="DONEM_SONU_TRANSKRIPT">Dönem Sonu Transkripti</option>
+                <option value="MUAFİYET_FORMU">Özel Şartlı Ders Muafiyet Formu</option>
+                <option value="FORM01">İmzalı FORM01 Ders Kayıt Formu</option>
+                <option value="EK_BELGE">Ek Belge</option>
+              </select>
+            </div>
+            <div class="form-group"><label for="dr-due">Son Teslim Tarihi</label><input id="dr-due" class="input" value="25.12.2026"></div>
+          </div>
+          <div class="form-group"><label for="dr-title">Talep Başlığı *</label><input id="dr-title" class="input" placeholder="Örn: 2026-2027 Güz Resmi Transkripti" required></div>
+          <div class="form-group"><label for="dr-desc">Açıklama</label><textarea id="dr-desc" class="textarea" rows="2"></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Talebi Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KOORDİNATÖR BELGE YÜKLE -->
+  <div class="modal-backdrop" id="modal-coord-upload">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Öğrenci Dosyasına Belge Yükle</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="coord-upload-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="cu-type">Belge Türü</label>
+              <select id="cu-type" class="select">
+                <option value="PROTOKOL_FORMU">İmzalı Protokol Formu</option>
+                <option value="FORM01">İmzalı FORM01</option>
+                <option value="DONEM_SONU_TRANSKRIPT">Dönem Sonu Transkripti</option>
+                <option value="EK_BELGE">Ek Belge</option>
+              </select>
+            </div>
+            <div class="form-group"><label for="cu-term">Dönem</label><input id="cu-term" class="input" value="2026-2027 Güz"></div>
+          </div>
+          <div class="form-group"><label for="cu-file">Belge Dosyası (PDF/PNG/JPG, maks 5 MB) *</label><input type="file" id="cu-file" class="input" accept=".pdf,.png,.jpg,.jpeg" required></div>
+          <div class="form-group"><label for="cu-note">Açıklama</label><input id="cu-note" class="input"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Yükle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: YENİ MÜFREDAT SÜRÜMÜ -->
+  <div class="modal-backdrop" id="modal-new-curr">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Yeni Müfredat Sürümü Oluştur</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="new-curr-form">
+        <div class="modal-body">
+          <div class="form-group"><label for="nc-label">Sürüm Adı *</label><input id="nc-label" class="input" placeholder="Örn: Bilgisayar Mühendisliği — 2027 Güncellemesi" required></div>
+          <div class="form-group"><label for="nc-senate">Senato Kararı *</label><input id="nc-senate" class="input" placeholder="Örn: Senato 2027-04" required></div>
+          <div class="form-group"><label for="nc-notes">Açıklama</label><textarea id="nc-notes" class="textarea" rows="2"></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Sürümü Oluştur</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KATALOG DERSİ EKLE -->
+  <div class="modal-backdrop" id="modal-add-cat">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Ders Kataloğuna Yeni Ders Ekle</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="add-cat-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group"><label for="ac-code">Ders Kodu *</label><input id="ac-code" class="input" placeholder="3301780" required></div>
+            <div class="form-group"><label for="ac-name">Ders Adı *</label><input id="ac-name" class="input" placeholder="DERİN ÖĞRENME" required></div>
+            <div class="form-group"><label for="ac-sem">Yarıyıl *</label><input id="ac-sem" type="number" min="1" max="8" class="input" value="7" required></div>
+            <div class="form-group">
+              <label for="ac-type">Tür</label>
+              <select id="ac-type" class="select"><option value="Teknik Seçmeli">Teknik Seçmeli</option><option value="Zorunlu">Zorunlu</option></select>
+            </div>
+            <div class="form-group"><label for="ac-ects">AKTS *</label><input id="ac-ects" type="number" min="1" max="30" class="input" value="4" required></div>
+            <div class="form-group"><label for="ac-credit">Kredi</label><input id="ac-credit" type="number" step="0.5" class="input" value="3"></div>
+          </div>
+          <div class="form-group"><label for="ac-reason">Gerekçe *</label><input id="ac-reason" class="input" value="Bölüm kurulu kararı ile teknik seçmeli havuzuna eklendi." required></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Kataloğa Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KATALOG DERSİ DÜZENLE / PASİFE AL -->
+  <div class="modal-backdrop" id="modal-edit-cat">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Katalog Dersini Düzenle / Pasife Al</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="edit-cat-form">
+        <div class="modal-body">
+          <input type="hidden" id="ec-id">
+          <div class="form-grid">
+            <div class="form-group"><label for="ec-code">Ders Kodu</label><input id="ec-code" class="input" readonly></div>
+            <div class="form-group"><label for="ec-name">Ders Adı *</label><input id="ec-name" class="input" required></div>
+            <div class="form-group"><label for="ec-sem">Yarıyıl *</label><input id="ec-sem" type="number" min="1" max="8" class="input" required></div>
+            <div class="form-group">
+              <label for="ec-type">Tür *</label>
+              <select id="ec-type" class="select"><option value="Zorunlu">Zorunlu</option><option value="Teknik Seçmeli">Teknik Seçmeli</option></select>
+            </div>
+            <div class="form-group"><label for="ec-theory">Teori (T)</label><input id="ec-theory" type="number" step="0.5" min="0" class="input" required></div>
+            <div class="form-group"><label for="ec-lab">Uygulama (U)</label><input id="ec-lab" type="number" step="0.5" min="0" class="input" required></div>
+            <div class="form-group"><label for="ec-credit">Kredi</label><input id="ec-credit" type="number" step="0.5" min="0" class="input" required></div>
+            <div class="form-group"><label for="ec-ects">AKTS *</label><input id="ec-ects" type="number" min="1" max="30" class="input" required></div>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="ec-active" checked> Ders katalogda aktif (işaret kaldırılırsa pasife alınır, silinmez)</label>
+          </div>
+          <div class="form-group"><label for="ec-reason">Değişiklik Gerekçesi (Zorunlu) *</label><input id="ec-reason" class="input" placeholder="Örn: Bölüm kurulu kararıyla AKTS güncellendi" required></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GEREKÇELİ İŞLEM ONAYI (DERS / BELGE / KARAR) -->
+  <div class="modal-backdrop" id="modal-reason">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="reason-modal-title">Gerekçeli İşlem</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="reason-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="reason-modal-input" id="reason-modal-label">İşlem Gerekçesi (Zorunlu) *</label>
+            <textarea id="reason-modal-input" class="textarea" rows="3" placeholder="İşlem gerekçenizi yazınız..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" id="reason-modal-submit" class="btn btn-primary">Onayla ve Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    © 2026 Selçuk Üniversitesi Teknoloji Fakültesi · Bilgisayar Mühendisliği Bölümü
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/coordinator.js"></script>
+</body>
+</html>

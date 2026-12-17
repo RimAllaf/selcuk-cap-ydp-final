@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giriş | Selçuk Üniversitesi ÇAP / YDP Öğrenci Takip Otomasyonu</title>
+  <link rel="icon" type="image/png" href="/assets/logo_main.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/index.html" class="brand-wrap">
+        <img src="/assets/logo_main.png" alt="Selçuk Üniversitesi Logosu" class="brand-logo">
+        <div class="brand-titles">
+          <h1>SELÇUK ÜNİVERSİTESİ</h1>
+          <p>Teknoloji Fakültesi · Bilgisayar Mühendisliği ÇAP / YDP Öğrenci Takip Sistemi</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/guide.html" class="header-link">Yönergeler ve Protokol Kılavuzu</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="login-page">
+    <section class="login-card" aria-labelledby="login-heading">
+      <h2 id="login-heading">Sisteme Giriş</h2>
+      <p class="subtitle">Kabul edilmiş ÇAP/YDP öğrencileri, koordinatör ve bölüm başkanı giriş ekranı</p>
+
+      <div id="login-error" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="username">Öğrenci Numarası veya Kullanıcı Adı / E-posta</label>
+          <input class="input" type="text" id="username" name="username" autocomplete="username" placeholder="Örn: 2022331001 veya koordinator" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Şifre</label>
+          <input class="input" type="password" id="password" name="password" autocomplete="current-password" placeholder="Şifrenizi giriniz" required>
+        </div>
+
+        <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%; padding:11px;">
+          Giriş Yap
+        </button>
+      </form>
+
+      <div class="mt-2 muted" style="font-size:12px; text-align:center; padding-top:12px; border-top:1px solid #edf1f7;">
+        Oturum ve rol denetimi sunucu tarafında yapılır. 5 hatalı denemede hesap geçici olarak kilitlenir.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 Selçuk Üniversitesi Teknoloji Fakültesi · Bilgisayar Mühendisliği Bölümü ÇAP / YDP Takip Otomasyonu
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bölüm Başkanlığı İzleme Paneli | Selçuk Üniversitesi ÇAP / YDP</title>
+  <link rel="icon" type="image/png" href="/assets/logo_main.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/chair.html" class="brand-wrap">
+        <img src="/assets/logo_main.png" alt="Selçuk Üniversitesi Logosu" class="brand-logo">
+        <div class="brand-titles">
+          <h1>SELÇUK ÜNİVERSİTESİ</h1>
+          <p>Teknoloji Fakültesi · Bilgisayar Mühendisliği Bölüm Başkanlığı İzleme Paneli</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/guide.html" class="header-link">Yönergeler</a>
+        <div class="user-pill">
+          <span class="role-chip">BÖLÜM BAŞKANI · SALT-OKUNUR</span>
+          <strong id="hdr-user-name">Yükleniyor...</strong>
+        </div>
+        <button type="button" id="btn-logout" class="btn-logout">Çıkış Yap</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="readonly-banner">
+      <strong>Salt-Okunur İzleme Yetkisi:</strong>
+      Bölüm Başkanı tüm ÇAP/YDP öğrencilerini, ders/AKTS ilerlemelerini, yönerge kontrollerini, belge sürümlerini, yazışmaları, kararları ve değiştirilemez işlem geçmişini izleyebilir; hiçbir veriyi değiştiremez (sunucu tarafında yazma işlemleri engellidir).
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">Kayıtlı Öğrenci</div>
+        <div class="kpi-val" id="ch-kpi-total">0</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">ÇAP / YDP</div>
+        <div class="kpi-val" id="ch-kpi-split">0 / 0</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Onay Bekleyen Ders / Belge</div>
+        <div class="kpi-val" id="ch-kpi-pending">0 / 0</div>
+      </div>
+      <div class="kpi-box danger">
+        <div class="kpi-label">Kritik Yönerge Uyarısı</div>
+        <div class="kpi-val" id="ch-kpi-critical">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="overview">Öğrenci Genel Görünümü</button>
+        <button type="button" class="tab-btn" data-tab="dossier">Öğrenci Dosyası İnceleme</button>
+        <button type="button" class="tab-btn" data-tab="rules">Yönerge Sürümleri</button>
+        <button type="button" class="tab-btn" data-tab="audit">Değiştirilemez İşlem Geçmişi</button>
+      </div>
+
+      <!-- 1. ÖĞRENCİ GENEL GÖRÜNÜMÜ -->
+      <div class="tab-panel active" id="tab-overview">
+        <div class="toolbar">
+          <div>
+            <h2 class="card-title">Bölüm ÇAP / YDP Öğrenci Listesi (Salt-Okunur)</h2>
+            <p class="card-subtitle">Tüm kabul edilmiş öğrencilerin akademik ilerleme ve yönerge uyarı durumu.</p>
+          </div>
+          <input type="text" id="ch-search" class="input ctrl-md" placeholder="Öğrenci no, ad veya bölüm ara...">
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Öğrenci No</th>
+                <th>Ad Soyad</th>
+                <th>Program</th>
+                <th>Anadal</th>
+                <th>Anadal / Prog. GANO</th>
+                <th>AKTS İlerlemesi</th>
+                <th>Yönerge Durumu</th>
+                <th>Kayıt Durumu</th>
+                <th>İnceleme</th>
+              </tr>
+            </thead>
+            <tbody id="ch-students-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. ÖĞRENCİ DOSYASI İNCELEME (SALT-OKUNUR) -->
+      <div class="tab-panel" id="tab-dossier">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="ch-student-sel" style="font-weight:700; color:#0b2545;">İncelenen Öğrenci:</label>
+            <select id="ch-student-sel" class="select ctrl-lg"></select>
+          </div>
+          <a id="ch-form01-link" href="/print-form01.html" target="_blank" class="btn btn-outline">FORM01 Önizle</a>
+        </div>
+
+        <div id="ch-student-summary" class="mb-2"></div>
+
+        <h3 class="card-title" style="margin:14px 0 8px;">Ders Denemeleri Geçmişi</h3>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kod</th>
+                <th>Ders Adı</th>
+                <th>Dönem</th>
+                <th>Deneme</th>
+                <th>AKTS</th>
+                <th>Not</th>
+                <th>Durum</th>
+                <th>Gerekçe / İnceleyen</th>
+              </tr>
+            </thead>
+            <tbody id="ch-attempts-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title" style="margin:18px 0 8px;">Protokol Dersleri, Seçmeli Yuvalar ve Dipnot Muafiyetleri</h3>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Yarıyıl</th>
+                <th>Kod / Yuva</th>
+                <th>Ders / Yuva Adı</th>
+                <th>AKTS</th>
+                <th>Durum</th>
+                <th>Özel Şart / Dipnot Muafiyeti</th>
+              </tr>
+            </thead>
+            <tbody id="ch-protocol-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title" style="margin:18px 0 8px;">Ek Belge Talepleri</h3>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Belge Türü</th>
+                <th>Başlık ve Açıklama</th>
+                <th>Son Tarih</th>
+                <th>Talep Eden</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="ch-doc-reqs-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title" style="margin:18px 0 8px;">Belge Sürümleri ve Arşivi</h3>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tür</th>
+                <th>Dosya</th>
+                <th>Sürüm</th>
+                <th>Tarih</th>
+                <th>Durum</th>
+                <th>İnceleme Notu</th>
+                <th>İndir</th>
+              </tr>
+            </thead>
+            <tbody id="ch-docs-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title" style="margin:18px 0 8px;">Koordinatör–Öğrenci Yazışmaları (Salt-Okunur)</h3>
+        <div class="chat-box" id="ch-chat-box"></div>
+
+        <h3 class="card-title" style="margin:18px 0 8px;">Yönerge Kontrol Geçmişi ve Kararlar</h3>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Dönem</th>
+                <th>Yönerge Sürümü</th>
+                <th>Anadal / Prog. GANO</th>
+                <th>Sonuç</th>
+                <th>Uyarılar</th>
+              </tr>
+            </thead>
+            <tbody id="ch-checks-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Karar No</th>
+                <th>Karar Türü</th>
+                <th>Tarih</th>
+                <th>Karar Veren</th>
+                <th>Durum</th>
+                <th>Gerekçe</th>
+              </tr>
+            </thead>
+            <tbody id="ch-decisions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. YÖNERGE SÜRÜMLERİ -->
+      <div class="tab-panel" id="tab-rules">
+        <h2 class="card-title mb-2">Yönerge Kural Sürümleri (Salt-Okunur)</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Program</th>
+                <th>Sürüm</th>
+                <th>Yürürlük / Senato</th>
+                <th>Maddeler</th>
+                <th>Kurallar</th>
+                <th>Değişiklik Gerekçesi</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="ch-rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. DEĞİŞTİRİLEMEZ İŞLEM GEÇMİŞİ -->
+      <div class="tab-panel" id="tab-audit">
+        <div class="toolbar">
+          <div>
+            <h2 class="card-title">Değiştirilemez İşlem Geçmişi (Denetim İzi)</h2>
+            <p class="card-subtitle">Sistemde gerçekleştirilen tüm değişikliklerin zaman damgalı, eski ve yeni değerli kaydı.</p>
+          </div>
+          <div class="toolbar-group">
+            <select id="ch-audit-student" class="select ctrl-md"></select>
+            <input type="text" id="ch-audit-action" class="input ctrl-sm" placeholder="İşlem türü ara...">
+            <button type="button" id="ch-btn-refresh-audit" class="btn btn-outline">Yenile</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tarih (TR)</th>
+                <th>Kullanıcı / Rol</th>
+                <th>İşlem</th>
+                <th>Öğrenci</th>
+                <th>Eski Değer</th>
+                <th>Yeni Değer</th>
+                <th>Gerekçe</th>
+              </tr>
+            </thead>
+            <tbody id="ch-audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 Selçuk Üniversitesi Teknoloji Fakültesi · Bilgisayar Mühendisliği Bölüm Başkanlığı
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/chair.js"></script>
+</body>
+</html>

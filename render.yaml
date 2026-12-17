@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: selcuk-cap-ydp-takip
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false

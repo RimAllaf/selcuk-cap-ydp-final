@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Öğrenci Paneli | Selçuk Üniversitesi ÇAP / YDP</title>
+  <link rel="icon" type="image/png" href="/assets/logo_main.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/student.html" class="brand-wrap">
+        <img src="/assets/logo_main.png" alt="Selçuk Üniversitesi Logosu" class="brand-logo">
+        <div class="brand-titles">
+          <h1>SELÇUK ÜNİVERSİTESİ</h1>
+          <p>Teknoloji Fakültesi · Bilgisayar Mühendisliği ÇAP / YDP Öğrenci Paneli</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/guide.html" class="header-link">Yönergeler</a>
+        <div class="user-pill">
+          <span class="role-chip" id="hdr-program-badge">ÖĞRENCİ</span>
+          <strong id="hdr-user-name">Yükleniyor...</strong>
+          <span id="hdr-student-id" class="mono"></span>
+        </div>
+        <button type="button" id="btn-logout" class="btn-logout">Çıkış Yap</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- Özet Kartı -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="st-title">Akademik Takip Özeti</h2>
+          <p class="card-subtitle" id="st-subtitle">Bilgiler yükleniyor...</p>
+        </div>
+        <div class="toolbar-group">
+          <span id="st-status-badge"></span>
+          <a id="btn-print-form01" href="/print-form01.html" target="_blank" class="btn btn-gold btn-sm">FORM01 Çıktısı Al</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Tamamlanan / Hedef AKTS</div>
+          <div class="kpi-val" id="kpi-ects">-</div>
+          <div class="progress-wrap"><div class="progress-fill" id="kpi-ects-bar" style="width:0%"></div></div>
+        </div>
+        <div class="kpi-box gold">
+          <div class="kpi-label">Tamamlanan / Kalan Ders</div>
+          <div class="kpi-val" id="kpi-courses">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Anadal / Program GANO</div>
+          <div class="kpi-val" id="kpi-gano">-</div>
+        </div>
+        <div class="kpi-box success">
+          <div class="kpi-label">Onay Bekleyen Ders</div>
+          <div class="kpi-val" id="kpi-pending">-</div>
+        </div>
+      </div>
+
+      <div id="st-live-warnings"></div>
+    </section>
+
+    <!-- Sekmeler -->
+    <section class="card">
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="courses">Protokol ve Ders Takibi <span class="tab-count" id="cnt-attempts">0</span></button>
+        <button type="button" class="tab-btn" data-tab="documents">Belgeler ve Talepler <span class="tab-count" id="cnt-docs">0</span></button>
+        <button type="button" class="tab-btn" data-tab="messages">Koordinatör Mesajları <span class="tab-count alert" id="cnt-unread" style="display:none;">0</span></button>
+        <button type="button" class="tab-btn" data-tab="rules">Yönerge Kontrolleri ve Kararlar</button>
+      </div>
+
+      <!-- SEKME 1: PROTOKOL VE DERSLER -->
+      <div class="tab-panel active" id="tab-courses">
+        <div class="toolbar">
+          <div>
+            <h3 class="card-title">Ders ve Not Bildirimi</h3>
+            <p class="card-subtitle">Katalogdan ders ekleyebilir veya dönem sonu notu bildirebilirsiniz. Harf notu bildirimi için resmi transkript belgesi zorunludur.</p>
+          </div>
+          <button type="button" id="btn-open-course-modal" class="btn btn-primary">+ Ders / Not Bildir</button>
+        </div>
+
+        <h4 style="margin:12px 0 8px; color:#0b2545;">Ders Denemeleri Geçmişi (Her Deneme Ayrı Kaydedilir, Silinmez)</h4>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kod</th>
+                <th>Ders Adı</th>
+                <th>Yuva</th>
+                <th>Dönem</th>
+                <th>Deneme</th>
+                <th>AKTS</th>
+                <th>Harf Notu</th>
+                <th>Durum</th>
+                <th>Açıklama / İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="attempts-tbody"></tbody>
+          </table>
+        </div>
+
+        <h4 style="margin:20px 0 8px; color:#0b2545;">Protokol Ders Listesi, Seçmeli Yuvalar ve Dipnot Muafiyetleri</h4>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Yarıyıl</th>
+                <th>Kod / Yuva</th>
+                <th>Ders / Yuva Adı</th>
+                <th>AKTS</th>
+                <th>Durum</th>
+                <th>Özel Şart / Dipnot Muafiyeti</th>
+              </tr>
+            </thead>
+            <tbody id="protocol-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SEKME 2: BELGELER VE TALEPLER -->
+      <div class="tab-panel" id="tab-documents">
+        <div class="toolbar">
+          <div>
+            <h3 class="card-title">Resmi Belgeler, Sürüm Arşivi ve Ek Belge Talepleri</h3>
+            <p class="card-subtitle">Yeni sürüm yüklendiğinde önceki sürüm ve inceleme kararı arşivde korunur. Yalnızca temiz PDF, PNG, JPG (en fazla 5 MB) kabul edilir.</p>
+          </div>
+          <button type="button" id="btn-open-upload-modal" class="btn btn-primary">+ Belge Yükle</button>
+        </div>
+
+        <h4 style="margin:10px 0 8px; color:#0b2545;">Koordinatör Ek Belge Talepleri</h4>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Belge Türü</th>
+                <th>Başlık ve Açıklama</th>
+                <th>Son Tarih</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="doc-requests-tbody"></tbody>
+          </table>
+        </div>
+
+        <h4 style="margin:18px 0 8px; color:#0b2545;">Yüklenen Belgeler ve Sürüm Geçmişi</h4>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tür</th>
+                <th>Dosya Adı</th>
+                <th>Sürüm</th>
+                <th>Dönem</th>
+                <th>Tarih</th>
+                <th>Durum</th>
+                <th>İnceleme Notu</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="docs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SEKME 3: MESAJLAŞMA -->
+      <div class="tab-panel" id="tab-messages">
+        <div class="alert alert-info">
+          Koordinatör ile yapılan yazışmalar kalıcıdır ve silinemez. Bölüm başkanı yazışmaları yalnızca salt-okunur izleyebilir.
+        </div>
+        <div class="chat-box" id="chat-box"></div>
+        <form id="chat-form">
+          <div class="form-group">
+            <label for="chat-body">Mesajınız</label>
+            <textarea id="chat-body" class="textarea" rows="2" placeholder="Koordinatörünüze mesajınızı yazınız..."></textarea>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <label for="chat-file" class="muted" style="font-size:12.5px;">İsteğe bağlı belge eki (PDF/PNG/JPG):</label>
+              <input type="file" id="chat-file" accept=".pdf,.png,.jpg,.jpeg">
+            </div>
+            <button type="submit" class="btn btn-primary">Mesaj Gönder</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SEKME 4: YÖNERGE KONTROLLERİ VE KARARLAR -->
+      <div class="tab-panel" id="tab-rules">
+        <h3 class="card-title mb-2">Geçmiş Yönerge Kontrol Kayıtları</h3>
+        <p class="card-subtitle mb-2">Her kontrol, o tarihte geçerli olan yönerge sürümü ve sayısal eşikleriyle birlikte saklanır; yeni sürümler eski kayıtları değiştirmez.</p>
+        <div class="table-wrap mb-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Dönem</th>
+                <th>Yönerge Sürümü</th>
+                <th>Anadal / Prog. GANO</th>
+                <th>AKTS / Ders</th>
+                <th>Sonuç</th>
+                <th>Uyarılar</th>
+              </tr>
+            </thead>
+            <tbody id="checks-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title" style="margin:20px 0 8px;">Mezuniyet / Sertifika / Durum Kararları</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Karar No</th>
+                <th>Karar Türü</th>
+                <th>Tarih</th>
+                <th>Durum</th>
+                <th>Gerekçe</th>
+              </tr>
+            </thead>
+            <tbody id="decisions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: DERS / NOT BİLDİRİMİ -->
+  <div class="modal-backdrop" id="modal-course">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Ders Seçimi / Dönem Sonu Not Bildirimi</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="course-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="c-slot">Protokol Dersi veya Seçmeli Yuva</label>
+            <select id="c-slot" class="select"></select>
+          </div>
+          <div class="form-group">
+            <label for="c-catalog">Ders Kataloğundan Ders Seçiniz *</label>
+            <select id="c-catalog" class="select" required></select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="c-term">Akademik Dönem *</label>
+              <select id="c-term" class="select" required>
+                <option value="2026-2027 Güz">2026-2027 Güz</option>
+                <option value="2026-2027 Bahar">2026-2027 Bahar</option>
+                <option value="2025-2026 Bahar">2025-2026 Bahar</option>
+                <option value="2025-2026 Güz">2025-2026 Güz</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="c-grade">Harf Notu</label>
+              <select id="c-grade" class="select">
+                <option value="-">Henüz not yok (Ders kaydı)</option>
+                <option value="AA">AA (4.00)</option>
+                <option value="BA">BA (3.50)</option>
+                <option value="BB">BB (3.00)</option>
+                <option value="CB">CB (2.50)</option>
+                <option value="CC">CC (2.00)</option>
+                <option value="DC">DC (1.50)</option>
+                <option value="DD">DD (1.00)</option>
+                <option value="FD">FD (0.50)</option>
+                <option value="FF">FF (0.00)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" id="c-transcript-wrap" style="display:none;">
+            <label for="c-transcript">Dönem Sonu Resmi Transkript Belgesi (Harf notu için zorunlu) *</label>
+            <select id="c-transcript" class="select"></select>
+            <small class="muted">Transkriptiniz listede yoksa önce "Belgeler" sekmesinden Dönem Sonu Transkripti yükleyiniz.</small>
+          </div>
+          <div class="form-group">
+            <label for="c-reason">Açıklama (İsteğe Bağlı)</label>
+            <input type="text" id="c-reason" class="input" placeholder="Örn: 5. yarıyıl teknik seçmeli yuva seçimi">
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Koordinatör Onayına Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BELGE YÜKLEME / YENİ SÜRÜM -->
+  <div class="modal-backdrop" id="modal-upload">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="upload-modal-title">Yeni Belge Yükle</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="upload-form">
+        <div class="modal-body">
+          <input type="hidden" id="u-group-id">
+          <input type="hidden" id="u-request-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="u-type">Belge Türü *</label>
+              <select id="u-type" class="select" required>
+                <option value="DONEM_SONU_TRANSKRIPT">Dönem Sonu Transkripti</option>
+                <option value="PROTOKOL_FORMU">İmzalı Protokol Formu</option>
+                <option value="FORM01">İmzalı FORM01 Ders Kayıt Formu</option>
+                <option value="MUAFİYET_FORMU">Özel Şartlı Ders Muafiyet Formu</option>
+                <option value="EK_BELGE">Ek Belge</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="u-term">İlgili Dönem</label>
+              <input type="text" id="u-term" class="input" value="2026-2027 Güz">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="u-file">Belge Dosyası (PDF, PNG, JPG · En fazla 5 MB) *</label>
+            <input type="file" id="u-file" class="input" accept=".pdf,.png,.jpg,.jpeg" required>
+          </div>
+          <div class="form-group">
+            <label for="u-note">Açıklama</label>
+            <textarea id="u-note" class="textarea" rows="2" placeholder="Belge hakkında kısa not..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Güvenlik Denetimiyle Yükle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DERS DÜZELTME VE TEKRAR GÖNDERME -->
+  <div class="modal-backdrop" id="modal-resubmit">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Ders / Not Bildirimini Düzelt</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal>Kapat</button>
+      </div>
+      <form id="resubmit-form">
+        <div class="modal-body">
+          <input type="hidden" id="rs-id">
+          <div class="form-group">
+            <label for="rs-course">Ders</label>
+            <input type="text" id="rs-course" class="input" disabled>
+          </div>
+          <div class="form-group">
+            <label for="rs-grade">Güncel Harf Notu *</label>
+            <select id="rs-grade" class="select">
+              <option value="-">Henüz not yok (Ders kaydı)</option>
+              <option value="AA">AA (4.00)</option>
+              <option value="BA">BA (3.50)</option>
+              <option value="BB">BB (3.00)</option>
+              <option value="CB">CB (2.50)</option>
+              <option value="CC">CC (2.00)</option>
+              <option value="DC">DC (1.50)</option>
+              <option value="DD">DD (1.00)</option>
+              <option value="FD">FD (0.50)</option>
+              <option value="FF">FF (0.00)</option>
+            </select>
+          </div>
+          <div class="form-group" id="rs-transcript-wrap" style="display:none;">
+            <label for="rs-transcript">Dönem Sonu Resmi Transkript Belgesi (Harf notu için zorunlu) *</label>
+            <select id="rs-transcript" class="select"></select>
+          </div>
+          <div class="form-group">
+            <label for="rs-reason">Düzeltme Açıklaması</label>
+            <input type="text" id="rs-reason" class="input" placeholder="Koordinatör düzeltme isteği doğrultusunda güncellendi.">
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close-modal>Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Tekrar Onaya Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    © 2026 Selçuk Üniversitesi Teknoloji Fakültesi · Bilgisayar Mühendisliği Bölümü
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/student.js"></script>
+</body>
+</html>
